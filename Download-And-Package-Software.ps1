@@ -38,7 +38,7 @@ function Get-FallbackVersionInfo {
     return @{Url = $AppConfig.FallbackUrl; Version = $AppConfig.FallbackVersion; Filename = $filename}
 }
 
-# Winget manifest (7-Zip, VLC, Inkscape - unsigned installers). Version, URL and SHA-256 come as
+# Winget manifest (7-Zip, VLC, Inkscape, OpenShot - unsigned installers). Version, URL and SHA-256 come as
 # one reviewed bundle; the hash replaces the Authenticode check. $null skips the app for this run:
 # deliberately no FallbackUrl here, because without a manifest hash there is nothing to verify an
 # unsigned installer against. If this persists across runs, suspect winget manifest format drift -
@@ -78,7 +78,7 @@ function Get-ApiVersionInfo {
     return @{Url = $AppConfig.DownloadUrl; Version = $version; Filename = $filename}
 }
 
-# GitHub releases (Notepad++, Audacity, OpenShot, KeePassXC, Stellarium, Next-Exam).
+# GitHub releases (Notepad++, Audacity, KeePassXC, Stellarium, Next-Exam).
 # $null when the release carries no asset matching the pattern (the caller falls back).
 function Get-GitHubVersionInfo {
     param(
@@ -114,7 +114,8 @@ function Get-LibreOfficeVersionInfo {
     Write-Host "  Found $($allMatches.Count) match(es) on page" -ForegroundColor Gray
 
     # Get unique versions
-    $uniqueVersions = @($allMatches | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique | Sort-Object)
+    # Sort numerically, not as strings ("26.10" must not sort before "26.8")
+    $uniqueVersions = @($allMatches | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique | Sort-Object { [version]$_ })
 
     if ($uniqueVersions.Count -ge 2) {
         # Use the lower version (enterprise/business version)
@@ -223,7 +224,9 @@ function Get-LatestVersionInfo {
         return (Get-FallbackVersionInfo -AppConfig $AppConfig)
     }
     catch {
-        Write-Host "Error fetching version info: $_" -ForegroundColor Yellow
+        # Exception.Message, not $_: for an HTTP error PowerShell 7 renders $_ as the response body,
+        # so a 404 printed a page of blank HTML instead of the status
+        Write-Host "Error fetching version info: $($_.Exception.Message)" -ForegroundColor Yellow
         if ($AppConfig.WingetPackageId) {
             # Never hand an unsigned app to an unverified fallback URL
             Write-Host "No unverified fallback for winget-verified apps - skipping this run" -ForegroundColor Yellow

@@ -236,11 +236,12 @@ $script:AppConfigurations = @{
         Folder = "libreoffice"
         IconFile = "libreoffice-logo.png"
         IntuneWinPattern = "LibreOffice_*.intunewin"
-        DownloadPageUrl = "https://de.libreoffice.org/download/download/"
-        DownloadUrlRegex = 'type=win-x86_64&version=([\d\.]+)&lang=de'
+        DownloadPageUrl = "https://de.libreoffice.org/download/"
+        DownloadUrlRegex = 'libreoffice/stable/([\d\.]+)/win/x86_64/LibreOffice_[\d\.]+_Win_x86-64\.msi'
         DownloadUrlTemplate = "https://download.documentfoundation.org/libreoffice/stable/{0}/win/x86_64/LibreOffice_{0}_Win_x86-64.msi"  # {0}=version
-        FallbackUrl = "https://download.documentfoundation.org/libreoffice/stable/25.2.7/win/x86_64/LibreOffice_25.2.7_Win_x86-64.msi"
-        FallbackVersion = "25.2.7"
+        # The stable/ tree only keeps the current fresh and still releases - bump this when it 404s
+        FallbackUrl = "https://download.documentfoundation.org/libreoffice/stable/26.2.7/win/x86_64/LibreOffice_26.2.7_Win_x86-64.msi"
+        FallbackVersion = "26.2.7"
         FilenameTemplate = "LibreOffice_{0}_Win_x86-64.msi"
         PackageType = "MSI"
         InstallCommandTemplate = 'msiexec /i "{0}" /qn ALLUSERS=1'
@@ -259,20 +260,24 @@ $script:AppConfigurations = @{
         Folder = "openshot"
         IconFile = "openshot-logo.png"
         IntuneWinPattern = "OpenShot-v*-x86_64.intunewin"
-        GitHubRepo = "OpenShot/openshot-qt"
-        GitHubApiUrl = "https://api.github.com/repos/OpenShot/openshot-qt/releases/latest"
-        GitHubAssetPattern = "OpenShot-v[\d\.]+-x86_64\.exe$"
-        FallbackUrl = "https://github.com/OpenShot/openshot-qt/releases/download/v3.3.0/OpenShot-v3.3.0-x86_64.exe"
-        FallbackVersion = "3.3.0"
-        FilenameTemplate = "OpenShot-v{0}-x86_64.exe"
+        # OpenShot stopped Authenticode-signing with 4.0.0 (3.5.1 was the last release signed by
+        # "OpenShot Studios, LLC"), so version, URL and SHA-256 come from the winget manifest and
+        # the download is verified against that pinned hash. The manifest still points at the
+        # GitHub release asset, whose own SHA-256 digest matches the pin.
+        WingetPackageId = "OpenShot.OpenShot"
+        WingetInstallerType = "inno"  # one Inno Setup installer per architecture
+        AllowedDownloadUrlPrefixes = @("https://github.com/OpenShot/openshot-qt/releases/download/")
         PackageType = "EXE"
-        InstallCommandTemplate = '"{0}" /S'
-        UninstallCommandTemplate = '"C:\Program Files\OpenShot Video Editor\uninstall.exe" /S'
+        # Inno Setup (registry key {4BB0DCDC-BC24-49EC-8937-72956C33A470}_is1): NSIS-style /S is
+        # not an Inno switch, and the uninstaller is unins000.exe
+        InstallCommandTemplate = '"{0}" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /ALLUSERS'
+        UninstallCommandTemplate = '"C:\Program Files\OpenShot Video Editor\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
         DetectionPath = "C:\Program Files\OpenShot Video Editor"
-        DetectionFile = "OpenShot Video Editor.exe"
+        # The main binary; its file version is the release padded to four parts (4.1.1 -> 4.1.1.0)
+        DetectionFile = "openshot-qt.exe"
         DetectionType = "File"
         DetectionOperator = "greaterThanOrEqual"
-        ExpectedPublisher = "OpenShot Studios"
+        AllowUnsignedInstaller = $true  # signature check replaced by the winget SHA-256 pin above
         AutoUpdate = $true
     }
     
