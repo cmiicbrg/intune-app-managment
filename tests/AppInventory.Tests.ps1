@@ -7,13 +7,9 @@
 # a non-conforming name, a protected dependency target, and a duplicate version.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    foreach ($file in 'AppInventory.ps1', 'SharedFunctions.ps1', 'AppConfig.ps1', 'IntuneInterop.ps1', 'AppRetention.ps1') {
-        Copy-Item (Join-Path $repoRoot $file) $workDir
-    }
-    . (Join-Path $workDir 'AppInventory.ps1')
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'AppInventory.ps1')
+    Assert-TestSandbox
 
     $script:now = [datetime]::new(2026, 8, 17, 12, 0, 0, [DateTimeKind]::Utc)
     $script:families = @(Get-AppFamilyCatalog)

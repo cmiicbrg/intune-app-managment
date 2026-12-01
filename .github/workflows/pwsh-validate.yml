@@ -1,6 +1,9 @@
 name: PowerShell Validation
 
 on:
+  # Pushes to main give SonarQube Cloud the baseline that pull requests are compared against
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -111,13 +114,61 @@ jobs:
         run: |
           Install-Module -Name Pester -RequiredVersion 6.0.1 -Force -SkipPublisherCheck -Scope CurrentUser
 
-      - name: Run Pester tests
+      # The coverage report goes to the runner's temp directory, outside the checkout, so the
+      # cleanliness check below only sees what the tests themselves left behind
+      - name: Run Pester tests with code coverage
         shell: pwsh
         run: |
           Import-Module Pester -RequiredVersion 6.0.1
-          $config = New-PesterConfiguration
-          $config.Run.Path = 'tests'
-          $config.Run.Exit = $true
-          $config.Filter.ExcludeTag = 'LocalOnly'
-          $config.Output.Verbosity = 'Detailed'
-          Invoke-Pester -Configuration $config
+          ./tests/tools/Invoke-TestsWithCoverage.ps1 -OutputDirectory "$env:RUNNER_TEMP/coverage" -Verbosity Detailed
+
+      # The tests load the scripts from the checkout and redirect every state file into
+      # $TestDrive (tests/TestSandbox.ps1). --ignored also lists git-ignored files, so a test that
+      # wrote intune-tenants.json, TenantDeployments.json or a package into the checkout fails
+      # here as well as one that modified a tracked file such as AppVersions.json.
+      - name: Check that the tests left the checkout untouched
+        shell: pwsh
+        run: |
+          $changes = @(git status --porcelain --ignored --untracked-files=all)
+          if ($changes.Count -gt 0) {
+            $changes | ForEach-Object { Write-Host "::error::Test run changed the checkout: $_" }
+            throw "The test run wrote into the checkout ($($changes.Count) path(s)) - a test escaped its sandbox."
+          }
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage/sonar-coverage.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  sonarqube:
+    name: SonarQube
+    needs: pester
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
+
+      - name: Download coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage
+
+      # Paths in the report are repository-relative, so the report itself may live outside the
+      # checkout. Scope (sources, tests) is in sonar-project.properties.
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.coverageReportPaths=${{ runner.temp }}/coverage/sonar-coverage.xml

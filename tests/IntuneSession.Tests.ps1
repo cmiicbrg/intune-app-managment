@@ -4,13 +4,9 @@
 # and Graph authentication are mocked; these tests pin the flow and return values.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    foreach ($file in 'IntuneSession.ps1', 'AuthenticationManager.ps1', 'TenantConfig.ps1') {
-        Copy-Item (Join-Path $repoRoot $file) $workDir
-    }
-    . (Join-Path $workDir 'IntuneSession.ps1')
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'IntuneSession.ps1')
+    Assert-TestSandbox
 }
 
 AfterAll {

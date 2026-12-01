@@ -22,7 +22,10 @@ if (-not (Get-Command Get-AllAppNames -ErrorAction SilentlyContinue)) {
     . (Join-Path $PSScriptRoot "AppConfig.ps1")
 }
 
-$script:TenantDeploymentsPath = Join-Path $PSScriptRoot "TenantDeployments.json"
+# A value set before this file is dot-sourced wins (the tests point it into $TestDrive)
+if (-not $script:TenantDeploymentsPath) {
+    $script:TenantDeploymentsPath = Join-Path $PSScriptRoot "TenantDeployments.json"
+}
 
 # True when a plan file is present. Deliberately does not parse it: callers that are about to
 # ignore the plan (because explicit assignment switches were supplied) must not be blocked by a

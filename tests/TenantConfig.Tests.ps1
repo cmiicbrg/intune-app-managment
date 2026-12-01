@@ -1,16 +1,14 @@
 #Requires -Version 7.4
 
 # Tests for TenantConfig.ps1: AES-256-GCM secret encryption and config format v3.
-# The script is copied to TestDrive before dot-sourcing so $PSScriptRoot-derived
-# paths (intune-tenants.json) never touch the real repo checkout.
+# The test sandbox points intune-tenants.json into TestDrive, so the tests never touch the
+# real (git-ignored) tenant configuration.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'tenantconfig'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    Copy-Item (Join-Path $repoRoot 'TenantConfig.ps1') $workDir
-    . (Join-Path $workDir 'TenantConfig.ps1')
-    $configPath = Join-Path $workDir 'intune-tenants.json'
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'TenantConfig.ps1')
+    Assert-TestSandbox
+    $configPath = $script:ConfigFilePath
 }
 
 AfterAll {

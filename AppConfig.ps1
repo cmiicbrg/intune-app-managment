@@ -671,8 +671,12 @@ if ($configPolicyViolations.Count -gt 0) {
 }
 
 # Path to the machine-maintained version cache written by Download-And-Package-Software.ps1.
-# Also consumed by Save-AppVersionCache in SharedFunctions.ps1.
-$script:AppVersionCachePath = Join-Path $PSScriptRoot "AppVersions.json"
+# Also consumed by Save-AppVersionCache in SharedFunctions.ps1. A value set before this file is
+# dot-sourced wins: the tests point it into $TestDrive, so neither the overlay below nor a test
+# write ever touches the real cache.
+if (-not $script:AppVersionCachePath) {
+    $script:AppVersionCachePath = Join-Path $PSScriptRoot "AppVersions.json"
+}
 
 # The parsed version cache, or $null when there is none or it cannot be read.
 function Read-AppVersionCache {
