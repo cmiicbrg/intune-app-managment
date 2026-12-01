@@ -28,8 +28,19 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not (Get-Module Pester)) {
-    Import-Module Pester -MinimumVersion 5.6
+
+# A Pester already loaded in the session is what Invoke-Pester runs, so it must meet the minimum
+# itself. Importing a newer one next to it would leave two versions loaded, and which one runs
+# would depend on import order (Windows ships Pester 3.4.0 alongside any installed version).
+$minimumPester = [version]'5.6'
+$loadedPester = @(Get-Module Pester)
+$outdatedPester = @($loadedPester | Where-Object { $_.Version -lt $minimumPester })
+if ($outdatedPester.Count -gt 0) {
+    throw "Pester $($outdatedPester.Version -join ', ') is loaded, but Cobertura coverage needs Pester $minimumPester or later. " +
+          "Run in a new session, or: Remove-Module Pester; Import-Module Pester -MinimumVersion $minimumPester"
+}
+if ($loadedPester.Count -eq 0) {
+    Import-Module Pester -MinimumVersion $minimumPester
 }
 
 $coveredFiles = @(git -C $repoRoot ls-files -- '*.ps1' '*.psm1' |
