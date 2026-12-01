@@ -170,6 +170,7 @@ For automated pipelines, you can still pass credentials directly:
   - Latest version: Check releases page above
 - `AppConfig.ps1` - Application configuration (included)
 - `SharedFunctions.ps1` - Common functions (included)
+- `VersionDiscovery.ps1` - Latest-version lookups used by `Download-And-Package-Software.ps1` (included)
 - `TenantConfig.ps1` - Secure tenant credential management (included)
 - **7-Zip** - only for building the [McAfee Removal](#mcafee-removal) package (`winget install --id 7zip.7zip`); every other app is packaged without it
 
