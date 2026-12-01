@@ -4,13 +4,9 @@
 # mocked; these tests pin how read failures and the optional install summary reach the records.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    foreach ($file in 'IntuneInventory.ps1', 'AppInventory.ps1', 'SharedFunctions.ps1', 'AppConfig.ps1', 'IntuneInterop.ps1', 'AppRetention.ps1') {
-        Copy-Item (Join-Path $repoRoot $file) $workDir
-    }
-    . (Join-Path $workDir 'IntuneInventory.ps1')
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'IntuneInventory.ps1')
+    Assert-TestSandbox
 
     $script:families = @(Get-AppFamilyCatalog)
     function New-GraphApp {

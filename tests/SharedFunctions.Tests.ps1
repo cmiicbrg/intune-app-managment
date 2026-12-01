@@ -2,18 +2,14 @@
 
 # Tests for the pure-logic helpers in SharedFunctions.ps1: version cache writes,
 # existing-package version checks, and download integrity verification.
-# Scripts are copied to TestDrive so AppVersions.json writes land in the sandbox,
-# never in the repo checkout.
+# The test sandbox points the version cache into TestDrive, so AppVersions.json writes never
+# reach the repo checkout.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    Copy-Item (Join-Path $repoRoot 'SharedFunctions.ps1') $workDir
-    Copy-Item (Join-Path $repoRoot 'AppConfig.ps1') $workDir
-    Copy-Item (Join-Path $repoRoot 'IntuneInterop.ps1') $workDir
-    . (Join-Path $workDir 'SharedFunctions.ps1')
-    $cachePath = Join-Path $workDir 'AppVersions.json'
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'SharedFunctions.ps1')
+    Assert-TestSandbox
+    $cachePath = $script:AppVersionCachePath
 }
 
 Describe 'Save-AppVersionCache' {

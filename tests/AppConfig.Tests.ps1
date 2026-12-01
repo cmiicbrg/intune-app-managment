@@ -9,17 +9,14 @@
 # (IntuneInterop.ps1), and a minimal .intunewin fixture zip is built in TestDrive.
 
 BeforeAll {
-    # Copy the scripts to TestDrive so $PSScriptRoot-derived paths (AppVersions.json,
-    # detection scripts) resolve inside the sandbox, and skip the version-cache overlay
-    # so FallbackVersion values stay at their deterministic seeds.
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
+    # The sandbox keeps the version cache absent (FallbackVersion values stay at their
+    # deterministic seeds) and resolves detection scripts in $workDir, where the tests place
+    # fixture copies they are free to edit.
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
     New-Item -ItemType Directory -Path (Join-Path $workDir 'packages\geogebra') -Force | Out-Null
-    Copy-Item (Join-Path $repoRoot 'SharedFunctions.ps1') $workDir
-    Copy-Item (Join-Path $repoRoot 'AppConfig.ps1') $workDir
-    Copy-Item (Join-Path $repoRoot 'IntuneInterop.ps1') $workDir
     Copy-Item (Join-Path $repoRoot 'packages\geogebra\Detect-GeoGebraVersion.ps1') (Join-Path $workDir 'packages\geogebra')
-    . (Join-Path $workDir 'SharedFunctions.ps1')
+    . (Join-Path $repoRoot 'SharedFunctions.ps1')
+    Assert-TestSandbox
 
     $mockProductCode = '{AAAAAAAA-BBBB-CCCC-DDDD-EEEEFFFF0000}'
 

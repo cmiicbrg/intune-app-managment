@@ -10,6 +10,12 @@
 # All Intune module interaction goes through the interop boundary
 . (Join-Path $PSScriptRoot "IntuneInterop.ps1")
 
+# Root that the DetectionScriptPath values in AppConfig.ps1 are relative to. A value set before
+# this file is dot-sourced wins: the tests point it at a sandbox holding fixture scripts they edit.
+if (-not $script:DetectionScriptRoot) {
+    $script:DetectionScriptRoot = $PSScriptRoot
+}
+
 #region App family and version helpers
 # Shared by Deploy-ToIntune.ps1 and the inventory/cleanup tooling so "which AppConfig family does
 # this Intune app belong to, and which version is it" is answered the same way everywhere.
@@ -1145,7 +1151,7 @@ function Get-ScriptAppConfig {
     }
     
     # Get detection script path
-    $scriptPath = Join-Path $PSScriptRoot $appConfig.DetectionScriptPath
+    $scriptPath = Join-Path $script:DetectionScriptRoot $appConfig.DetectionScriptPath
     
     if (-not (Test-Path $scriptPath)) {
         Write-Host "  Warning: Detection script not found: $scriptPath" -ForegroundColor Yellow

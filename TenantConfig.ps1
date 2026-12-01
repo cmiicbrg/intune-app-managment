@@ -16,7 +16,10 @@
 param()
 
 $script:ConfigFileName = "intune-tenants.json"
-$script:ConfigFilePath = Join-Path $PSScriptRoot $script:ConfigFileName
+# A value set before this file is dot-sourced wins (the tests point it into $TestDrive)
+if (-not $script:ConfigFilePath) {
+    $script:ConfigFilePath = Join-Path $PSScriptRoot $script:ConfigFileName
+}
 # Format 3 = AES-256-GCM secrets (v3.0.0). Older CBC-encrypted files are rejected on read.
 $script:ConfigFormatVersion = 3
 if ($null -eq $global:__IntuneCachedMasterKey) { $global:__IntuneCachedMasterKey = $null }

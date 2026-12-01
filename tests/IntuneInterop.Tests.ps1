@@ -6,11 +6,9 @@
 # Microsoft.Graph module is needed).
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    Copy-Item (Join-Path $repoRoot 'IntuneInterop.ps1') $workDir
-    . (Join-Path $workDir 'IntuneInterop.ps1')
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'IntuneInterop.ps1')
+    Assert-TestSandbox
 
     # Stub so the Graph cmdlet exists for Pester to mock without the Microsoft.Graph
     # module being installed. CmdletBinding gives it the common parameters the

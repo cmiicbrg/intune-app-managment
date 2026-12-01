@@ -9,22 +9,24 @@
 # uninstalls, stops or deletes anything on the machine running the tests.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+
+    # Sandbox copies of the client scripts: the 5.1 child processes and the package builds run
+    # these, so nothing they write can land next to the real scripts
     $packageDir = Join-Path $workDir 'packages\mcafee-removal'
     New-Item -ItemType Directory -Path $packageDir -Force | Out-Null
-    foreach ($file in 'SharedFunctions.ps1', 'AppConfig.ps1', 'IntuneInterop.ps1', 'McAfeeRemovalPackage.ps1') {
-        Copy-Item (Join-Path $repoRoot $file) $workDir
-    }
     foreach ($file in 'Remove-McAfee.ps1', 'Detect-McAfeeRemoval.ps1') {
         Copy-Item (Join-Path $repoRoot "packages\mcafee-removal\$file") $packageDir
     }
     $removeScript = Join-Path $packageDir 'Remove-McAfee.ps1'
     $detectScript = Join-Path $packageDir 'Detect-McAfeeRemoval.ps1'
 
-    . (Join-Path $workDir 'SharedFunctions.ps1')
-    . (Join-Path $workDir 'McAfeeRemovalPackage.ps1')
-    . $removeScript   # dot-sourced: defines the functions (and those of the detection script), runs nothing
+    # The in-process unit tests use the repository files, so code coverage sees them. Dot-sourcing
+    # the removal script defines its functions (and those of the detection script) and runs nothing.
+    . (Join-Path $repoRoot 'SharedFunctions.ps1')
+    . (Join-Path $repoRoot 'McAfeeRemovalPackage.ps1')
+    . (Join-Path $repoRoot 'packages\mcafee-removal\Remove-McAfee.ps1')
+    Assert-TestSandbox
 
     $windowsPowerShell = (Get-Command 'powershell.exe' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 

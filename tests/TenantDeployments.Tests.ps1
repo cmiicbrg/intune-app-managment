@@ -1,17 +1,14 @@
 #Requires -Version 7.4
 
 # Tests for TenantDeployments.ps1: deployment-plan loading and the version-retention policy.
-# The script is copied to TestDrive (with AppConfig.ps1) so its TenantDeployments.json lookup
-# lands in the sandbox, never on the real, git-ignored plan file.
+# The test sandbox points the TenantDeployments.json lookup into TestDrive, never at the real,
+# git-ignored plan file.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    Copy-Item (Join-Path $repoRoot 'AppConfig.ps1') $workDir
-    Copy-Item (Join-Path $repoRoot 'TenantDeployments.ps1') $workDir
-    . (Join-Path $workDir 'TenantDeployments.ps1')
-    $planPath = Join-Path $workDir 'TenantDeployments.json'
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    . (Join-Path $repoRoot 'TenantDeployments.ps1')
+    Assert-TestSandbox
+    $planPath = $script:TenantDeploymentsPath
 
     function Set-Plan {
         param([Parameter(Mandatory = $true)][string]$Json)

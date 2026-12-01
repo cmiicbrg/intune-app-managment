@@ -4,14 +4,10 @@
 # the caller's decision hook) and the audit log writer. The interop wrappers are mocked.
 
 BeforeAll {
-    $repoRoot = Split-Path $PSScriptRoot -Parent
-    $workDir = Join-Path $TestDrive 'repo'
-    New-Item -ItemType Directory -Path $workDir -Force | Out-Null
-    foreach ($file in 'IntuneCleanup.ps1', 'AppCleanup.ps1', 'AppInventory.ps1', 'SharedFunctions.ps1', 'AppConfig.ps1', 'IntuneInterop.ps1', 'AppRetention.ps1') {
-        Copy-Item (Join-Path $repoRoot $file) $workDir
-    }
-    '9.9.9' | Set-Content (Join-Path $workDir 'VERSION.txt')
-    . (Join-Path $workDir 'IntuneCleanup.ps1')
+    . (Join-Path $PSScriptRoot 'TestSandbox.ps1')
+    '9.9.9' | Set-Content (Join-Path $workDir 'VERSION.txt')   # passed explicitly as -ToolVersionPath
+    . (Join-Path $repoRoot 'IntuneCleanup.ps1')
+    Assert-TestSandbox
 
     function New-Deletion { param([string]$Id, [string]$Name, [string]$Version, [int]$Rank = 5, [double]$AgeWeeks = 40, $SupersededWeeks = 30, $AssignmentCount = 1)
         [PSCustomObject]@{ Id = $Id; Family = 'Chrome'; DisplayName = $Name; DisplayVersion = $Version; Version = $Version; Rank = $Rank; AgeWeeks = $AgeWeeks; SupersededWeeks = $SupersededWeeks; CreatedDateTime = $null; AssignmentCount = $AssignmentCount; SupersededBy = @(); InstalledDeviceCount = 3 }
