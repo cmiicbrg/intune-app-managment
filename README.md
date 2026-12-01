@@ -37,7 +37,7 @@ To upgrade:
 | Inkscape | MSI | Winget manifest (SHA-256 pinned) |
 | Audacity | EXE | GitHub Releases |
 | LibreOffice (German) | MSI | Web scraping (Enterprise version) |
-| OpenShot Video Editor | EXE | GitHub Releases |
+| OpenShot Video Editor | EXE | Winget manifest (SHA-256 pinned) |
 | KeePassXC | EXE | GitHub Releases |
 | GeoGebra | MSI | Direct download (version in filename) |
 | Stellarium | EXE | GitHub Releases |
@@ -54,7 +54,7 @@ To upgrade:
 Every installer download is verified before it is packaged (`Invoke-FileDownload` → `Test-DownloadedFileIntegrity` in `SharedFunctions.ps1`); an unverified file is deleted and the app is skipped for that run. Only HTTPS URLs are accepted. There are two trust tiers:
 
 1. **Authenticode-signed vendors** (default): the download must carry a *valid* Authenticode signature, and the certificate subject must contain the `ExpectedPublisher` configured in `AppConfig.ps1`.
-2. **Unsigned/unreliably signed vendors** (7-Zip, VLC, Inkscape): version, download URL and SHA-256 are taken as one bundle from the package's community [winget manifest](https://github.com/microsoft/winget-pkgs) (`WingetPackageId` in `AppConfig.ps1`), which Microsoft's validation pipeline independently downloads, hashes and scans before merge. The download is verified against that pinned hash, and the manifest's URL must match the app's `AllowedDownloadUrlPrefixes` so a manifest can never redirect downloads away from the vendor's own infrastructure. If no manifest exists yet for a new release, the app is skipped until one is merged (typically hours to a few days) - for these apps that lag is accepted as a deliberate quarantine window.
+2. **Unsigned/unreliably signed vendors** (7-Zip, VLC, Inkscape, OpenShot): version, download URL and SHA-256 are taken as one bundle from the package's community [winget manifest](https://github.com/microsoft/winget-pkgs) (`WingetPackageId` in `AppConfig.ps1`), which Microsoft's validation pipeline independently downloads, hashes and scans before merge. The download is verified against that pinned hash, and the manifest's URL must match the app's `AllowedDownloadUrlPrefixes` so a manifest can never redirect downloads away from the vendor's own infrastructure. If no manifest exists yet for a new release, the app is skipped until one is merged (typically hours to a few days) - for these apps that lag is accepted as a deliberate quarantine window.
 
 The policy is enforced at load time: `AppConfig.ps1` refuses to load a configuration in which an app sets `AllowUnsignedInstaller` without a winget pin or an explicit `ExpectedSha256` (`Get-AppConfigPolicyViolation`). There is deliberately no unverified fallback URL for winget-pinned apps.
 
@@ -647,8 +647,9 @@ The version of the package is declared in `Remove-McAfee.ps1` (`$script:McAfeeRe
 | Method | Applications |
 | --- | --- |
 | **Mozilla API** | Firefox |
-| **GitHub Releases** | 7-Zip, Notepad++, Audacity, OpenShot, KeePassXC, Stellarium |
-| **Web Scraping** | GIMP, VLC, Inkscape, LibreOffice, Google Earth Pro, Visual C++ Redist |
+| **Winget manifest** | 7-Zip, VLC, Inkscape, OpenShot |
+| **GitHub Releases** | Notepad++, Audacity, KeePassXC, Stellarium |
+| **Web Scraping** | GIMP, LibreOffice, Google Earth Pro, Visual C++ Redist |
 | **AppLocker XML** | Chrome, Google Drive, Affinity Studio |
 | **Direct Download** | GeoGebra, GPG4Win |
 | **Manual Update** | NextExam Teacher, NextExam Student |
@@ -656,7 +657,6 @@ The version of the package is declared in `Remove-McAfee.ps1` (`$script:McAfeeRe
 ### Special Handling
 
 - **Affinity Studio**: Automatic MSI extraction from EXE with user dialog
-- **Inkscape**: Two-step download (main page → platforms page)
 - **LibreOffice**: Enterprise version selection (stable vs. fresh)
 - **Chrome**: File-based detection for auto-update support
 - **GeoGebra**: PowerShell script detection (MSI product code doesn't change between versions)
