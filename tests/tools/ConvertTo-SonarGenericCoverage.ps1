@@ -27,6 +27,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Relative arguments mean the PowerShell location, never the process directory that .NET path
+# APIs use (Set-Location does not change it)
+$CoberturaPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CoberturaPath)
+$OutputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
+$RepositoryRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RepositoryRoot)
+
 $report = [xml](Get-Content -LiteralPath $CoberturaPath -Raw)
 $root = [System.IO.Path]::GetFullPath($RepositoryRoot)
 $sources = @($report.SelectNodes('/coverage/sources/source') | ForEach-Object { $_.InnerText.Trim() } | Where-Object { $_ })
@@ -69,6 +75,12 @@ foreach ($class in $report.SelectNodes('//class')) {
         $covered = [int]$line.GetAttribute('hits') -gt 0
         $lines[$number] = $covered -or ($lines.ContainsKey($number) -and $lines[$number])
     }
+}
+
+# Every file skipped means the report root and -RepositoryRoot disagree; an empty report would
+# silently show the whole project as uncovered
+if ($files.Count -eq 0) {
+    throw "No coverage entry in '$CoberturaPath' maps to a file in '$root' - check the report's <sources> root"
 }
 
 $outputDirectory = Split-Path -Parent ([System.IO.Path]::GetFullPath($OutputPath))

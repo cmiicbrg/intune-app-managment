@@ -39,11 +39,23 @@ if ($LASTEXITCODE -ne 0 -or $coveredFiles.Count -eq 0) {
     throw "Could not list the tracked production scripts in $repoRoot"
 }
 
+# Resolved once against the PowerShell location: Pester and .NET would each resolve a relative
+# path on their own (the PowerShell location vs. the process directory, which Set-Location does
+# not change), and the two reports would land in different folders
+$OutputDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 $coberturaPath = Join-Path $OutputDirectory 'cobertura.xml'
 $sonarPath = Join-Path $OutputDirectory 'sonar-coverage.xml'
 
 $config = New-PesterConfiguration
+# The report's file paths are relative to this root. Pester's default (Run.RepoRoot) is found
+# once per session, so after Set-Location into another checkout it still names the first one.
+if ($config.CodeCoverage.PSObject.Properties['ReportRoot']) {
+    $config.CodeCoverage.ReportRoot = $repoRoot
+}
+elseif ($config.Run.PSObject.Properties['RepoRoot']) {
+    $config.Run.RepoRoot = $repoRoot
+}
 $config.Run.Path = Join-Path $repoRoot 'tests'
 $config.Run.PassThru = $true
 $config.Filter.ExcludeTag = 'LocalOnly'

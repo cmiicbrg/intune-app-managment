@@ -79,4 +79,36 @@ Describe 'ConvertTo-SonarGenericCoverage' {
 "@
         $result.Files.Keys | Should -Be @('Root.ps1')
     }
+
+    It 'fails instead of writing an empty report when no file maps into the repository' {
+        # What a stale report root produces (Pester's RepoRoot pointing at another checkout):
+        # every entry resolves outside -RepositoryRoot
+        { Invoke-Converter @"
+<coverage><sources><source>$($TestDrive -replace '\\', '/')/other-checkout</source></sources><packages><package name="p"><classes>
+  <class name="Root" filename="../../elsewhere/Root.ps1"><lines><line number="1" hits="1"/></lines></class>
+</classes></package></packages></coverage>
+"@ } | Should -Throw -ExpectedMessage '*No coverage entry*'
+    }
+
+    It 'resolves relative arguments against the PowerShell location, not the process directory' {
+        # Set-Location does not change the process directory .NET path APIs resolve against
+        $location = Join-Path $TestDrive 'relative'
+        New-Item -ItemType Directory -Path $location -Force | Out-Null
+        @"
+<coverage><sources><source>$($repo -replace '\\', '/')</source></sources><packages><package name="p"><classes>
+  <class name="Root" filename="Root.ps1"><lines><line number="1" hits="1"/></lines></class>
+</classes></package></packages></coverage>
+"@ | Set-Content (Join-Path $location 'cobertura.xml')
+
+        Push-Location $location
+        try {
+            [System.Environment]::CurrentDirectory | Should -Not -Be $location -Because 'the test needs the two directories to differ'
+            & $converter -CoberturaPath 'cobertura.xml' -OutputPath 'out/sonar.xml' -RepositoryRoot '../repo' 6>$null
+        }
+        finally {
+            Pop-Location
+        }
+        Join-Path $location 'out/sonar.xml' | Should -Exist
+        ([xml](Get-Content (Join-Path $location 'out/sonar.xml') -Raw)).coverage.file.path | Should -Be 'Root.ps1'
+    }
 }
