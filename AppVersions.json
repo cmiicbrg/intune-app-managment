@@ -14,22 +14,22 @@
       "UpdatedUtc": "2026-08-10T18:11:36Z"
     },
     "Chrome": {
-      "Version": "158.0.8127.37",
+      "Version": "158.0.8127.89",
       "Url": "https://dl.google.com/chrome/install/googlechromestandaloneenterprise64.msi",
       "Filename": "",
-      "UpdatedUtc": "2026-11-18T09:23:26Z"
+      "UpdatedUtc": "2026-11-26T17:30:21Z"
     },
     "Firefox": {
-      "Version": "160.0.1",
+      "Version": "161.0",
       "Url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=de",
-      "Filename": "Firefox-Setup-160.0.1-de.exe",
-      "UpdatedUtc": "2026-11-18T09:23:35Z"
+      "Filename": "Firefox-Setup-161.0-de.exe",
+      "UpdatedUtc": "2026-11-26T17:30:28Z"
     },
     "GeoGebra": {
-      "Version": "6.0.936.0",
+      "Version": "6.0.938.0",
       "Url": "https://download.geogebra.org/package/win-msi6",
       "Filename": "",
-      "UpdatedUtc": "2026-11-18T09:23:45Z"
+      "UpdatedUtc": "2026-12-01T10:29:51Z"
     },
     "GIMP": {
       "Version": "3.2.8",
@@ -78,6 +78,12 @@
       "Url": "https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe",
       "Filename": "npp.8.9.9.1.Installer.x64.exe",
       "UpdatedUtc": "2026-11-18T09:24:38Z"
+    },
+    "OpenShot": {
+      "Version": "4.1.1",
+      "Url": "https://github.com/OpenShot/openshot-qt/releases/download/v4.1.1/OpenShot-v4.1.1-x86_64.exe",
+      "Filename": "OpenShot-v4.1.1-x86_64.exe",
+      "UpdatedUtc": "2026-12-01T11:07:25Z"
     },
     "SevenZip": {
       "Version": "26.06",
