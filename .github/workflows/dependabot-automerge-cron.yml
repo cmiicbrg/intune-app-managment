@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: cmiic/dependabot-automation/cron@577b338586b93012cb423fc450b39cc58863cac0 # v2.5.0
+      - uses: cmiic/dependabot-automation/cron@dabf520007ffb4b475f0e3648aae2c56c05d32d8 # v2.5.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           quarantine-days: "1"
