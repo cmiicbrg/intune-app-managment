@@ -2,10 +2,10 @@
   "_comment": "Machine-maintained version cache. Download-And-Package-Software.ps1 records the version, URL and filename of every installer it successfully downloads and verifies; AppConfig.ps1 overlays these onto FallbackVersion/FallbackUrl at load time so the offline fallbacks never go stale. Do not hand-edit - edit the seed values in AppConfig.ps1 instead. Deleting this file is safe; it regenerates on the next download run. See README.md 'Version cache' for the one-time git merge-driver setup that keeps this file from ever conflicting on a pull.",
   "Apps": {
     "AffinityStudio": {
-      "Version": "3.3.3.5004",
+      "Version": "3.3.4.5118",
       "Url": "https://downloads.affinity.studio/Affinity%20x64.exe",
       "Filename": "",
-      "UpdatedUtc": "2026-11-04T10:37:42Z"
+      "UpdatedUtc": "2026-12-18T10:48:54Z"
     },
     "Audacity": {
       "Version": "3.7.8",
@@ -14,22 +14,22 @@
       "UpdatedUtc": "2026-08-10T18:11:36Z"
     },
     "Chrome": {
-      "Version": "158.0.8127.108",
+      "Version": "159.0.8154.113",
       "Url": "https://dl.google.com/chrome/install/googlechromestandaloneenterprise64.msi",
       "Filename": "",
-      "UpdatedUtc": "2026-12-08T14:47:33Z"
+      "UpdatedUtc": "2026-12-18T10:49:05Z"
     },
     "Firefox": {
-      "Version": "162.0",
+      "Version": "162.0.1",
       "Url": "https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=de",
-      "Filename": "Firefox-Setup-162.0-de.exe",
-      "UpdatedUtc": "2026-12-08T14:47:46Z"
+      "Filename": "Firefox-Setup-162.0.1-de.exe",
+      "UpdatedUtc": "2026-12-18T10:49:13Z"
     },
     "GeoGebra": {
-      "Version": "6.0.938.0",
+      "Version": "6.0.940.0",
       "Url": "https://download.geogebra.org/package/win-msi6",
       "Filename": "",
-      "UpdatedUtc": "2026-12-01T10:29:51Z"
+      "UpdatedUtc": "2026-12-18T10:49:24Z"
     },
     "GIMP": {
       "Version": "3.2.8",
@@ -38,10 +38,10 @@
       "UpdatedUtc": "2026-11-04T10:38:23Z"
     },
     "GoogleDrive": {
-      "Version": "134.0.1.0",
+      "Version": "135.0.1.0",
       "Url": "https://dl.google.com/drive-file-stream/GoogleDriveSetup.exe",
       "Filename": "",
-      "UpdatedUtc": "2026-11-22T19:08:18Z"
+      "UpdatedUtc": "2026-12-18T10:49:44Z"
     },
     "GPG4Win": {
       "Version": "5.1.2.29656",
