@@ -969,8 +969,8 @@ function Get-MsiAppConfig {
             -FileOrFolder $appConfig.DetectionFile `
             -Check32BitOn64System $commonSettings.Check32BitOn64System `
             -Operator $detectionOperator `
-            -VersionValue (ConvertTo-FileDetectionVersion -Version $Version)
-        
+            -VersionValue (ConvertTo-FileDetectionVersion -Version $Version -Parts ([int]$appConfig.DetectionVersionParts))
+
         # Use provided version for display name and app version
         $fullVersion = $Version
         $useVersion = $fullVersion
@@ -1028,14 +1028,23 @@ function Get-MsiAppConfig {
 # not detected (0x87D1041C - BRGEnns VLC, 2026-08-23). Pads a dotted numeric version to four
 # parts; a value that is not a plain dotted number (or already has four parts) is returned as is.
 # Padding is harmless for the ordered operators: 3.7.8.0 >= 3.7.8 and >= 3.7.8.0 agree.
+#
+# -Parts (AppConfig DetectionVersionParts) keeps only the leading parts before padding, for an
+# app whose installer version carries a build number the installed file does not: Gpg4win's
+# installer is 5.1.2.29656 while kleopatra.exe is 5.1.2.0, so the rule must say 5.1.2.0.
 function ConvertTo-FileDetectionVersion {
-    param([string]$Version)
+    param(
+        [string]$Version,
+        [int]$Parts = 0
+    )
 
     if ($Version -notmatch '^\d+(\.\d+){0,3}$') { return $Version }
 
-    $parts = @($Version -split '\.')
-    while ($parts.Count -lt 4) { $parts += '0' }
-    return ($parts -join '.')
+    # ($segments, not $parts: variable names are case-insensitive and -Parts is taken)
+    $segments = @($Version -split '\.')
+    if ($Parts -ge 1 -and $Parts -lt $segments.Count) { $segments = @($segments[0..($Parts - 1)]) }
+    while ($segments.Count -lt 4) { $segments += '0' }
+    return ($segments -join '.')
 }
 
 # The detection rule of a file-based app: registry existence, registry version, or (the default)
@@ -1055,7 +1064,7 @@ function New-FileAppDetectionRule {
             -FileOrFolder $AppConfig.DetectionFile `
             -Check32BitOn64System $CommonSettings.Check32BitOn64System `
             -Operator $Operator `
-            -VersionValue (ConvertTo-FileDetectionVersion -Version $Version)
+            -VersionValue (ConvertTo-FileDetectionVersion -Version $Version -Parts ([int]$AppConfig.DetectionVersionParts))
     }
 
     if ($Operator -notin @('exists', 'doesNotExist', 'notExists')) {

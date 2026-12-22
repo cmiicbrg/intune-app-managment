@@ -195,7 +195,13 @@ $script:AppConfigurations = @{
         WingetInstallerType = "wix"  # selects the x64 MSI entry (the EXE entry is "nullsoft")
         AllowedDownloadUrlPrefixes = @("https://media.inkscape.org/dl/resources/file/")
         PackageType = "MSI"
-        InstallCommandTemplate = 'msiexec /i "{0}" /qn ALLUSERS=1'
+        # The MSI's launch condition aborts the install (exit 1603, "Please uninstall the old
+        # Inkscape version first") when C:\Program Files\Inkscape\bin\inkscape.exe exists and
+        # this exact product code is not installed - so every upgrade of an existing Inkscape
+        # failed (BRGEnns: 1.4.2 and 1.4.4). INKSCAPE_BYPASS_MSI_LAUNCH_CONDITION is the MSI's own
+        # switch for that condition; the upgrade table then removes an older MSI install
+        # (RemoveExistingProducts right after InstallInitialize) before the new files land.
+        InstallCommandTemplate = 'msiexec /i "{0}" /qn ALLUSERS=1 INKSCAPE_BYPASS_MSI_LAUNCH_CONDITION=1'
         UninstallCommandTemplate = 'msiexec /x {0} /qn'  # {0} will be MSI product code
         DetectionType = "MSI"
         DetectionOperator = "ProductCodeOnly"
@@ -297,13 +303,13 @@ $script:AppConfigurations = @{
         UninstallCommandTemplate = 'msiexec /x {0} /qn'  # {0} will be MSI product code
         DetectionType = "Script"  # Use PowerShell script detection (MSI Product Code doesn't change between versions)
         DetectionOperator = "ScriptOnly"
-        DetectionScriptPath = "packages\geogebra\Detect-GeoGebraVersion.ps1"  # Custom script to extract version from HTML files
+        DetectionScriptPath = "packages\geogebra\Detect-GeoGebraVersion.ps1"  # Compares the MSI's DisplayVersion in the uninstall registry key
         VersionExtraction = "AppLocker"  # Extract version after download using Get-AppLockerFileInformation
         SupersedenceType = "Replace"  # Use Replace instead of Update (uninstalls old version)
         ExpectedPublisher = "GeoGebra GmbH"
         AutoUpdate = $true
-        # Note: GeoGebra doesn't update MSI Product Code or GeoGebra.exe version between releases
-        # Real version is stored in latestVersion variable in HTML files (main.js or ggb-config.js)
+        # Note: GeoGebra doesn't update MSI Product Code or GeoGebra.exe version between releases.
+        # The MSI's ProductVersion does change; the detection script reads it from the registry.
     }
     
     Stellarium = @{
@@ -400,6 +406,10 @@ $script:AppConfigurations = @{
         DetectionPath = "C:\Program Files\Gpg4win\bin"
         DetectionFile = "kleopatra.exe"
         DetectionOperator = "greaterThanOrEqual"
+        # The installer's version resource ends in a build number (5.1.2.29656) that the
+        # installed kleopatra.exe does not carry (5.1.2.0), so a rule on the full version never
+        # matched and every install was reported as failed. Compare the three-part release.
+        DetectionVersionParts = 3
         VersionExtraction = "AppLocker"
         ExpectedPublisher = "g10 Code GmbH"
         AutoUpdate = $false
