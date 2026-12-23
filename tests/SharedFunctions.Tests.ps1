@@ -595,6 +595,22 @@ Describe 'ConvertTo-FileDetectionVersion' {
         [version]'3.7.8.0' -eq [version](ConvertTo-FileDetectionVersion -Version '3.7.8') | Should -BeTrue -Because 'this is the case the unpadded value fails'
         [version]'3.7.8.0' -eq [version]'3.7.8' | Should -BeFalse
     }
+
+    It 'keeps only the leading parts with -Parts, then pads (installer build number the installed file lacks)' {
+        # Gpg4win: installer 5.1.2.29656, installed kleopatra.exe 5.1.2.0 - the full value made
+        # a greaterThanOrEqual rule fail on every device (BRGEnns, 2026-12)
+        ConvertTo-FileDetectionVersion -Version '5.1.2.29656' -Parts 3 | Should -Be '5.1.2.0'
+        [version]'5.1.2.0' -ge [version](ConvertTo-FileDetectionVersion -Version '5.1.2.29656' -Parts 3) | Should -BeTrue
+        [version]'5.1.2.0' -ge [version](ConvertTo-FileDetectionVersion -Version '5.1.2.29656') | Should -BeFalse -Because 'this is the rule that failed'
+        ConvertTo-FileDetectionVersion -Version '5.1.2.29656' -Parts 2 | Should -Be '5.1.0.0'
+    }
+
+    It 'ignores -Parts when the version has no more parts than that, or when it is 0' {
+        ConvertTo-FileDetectionVersion -Version '5.1.2' -Parts 3 | Should -Be '5.1.2.0'
+        ConvertTo-FileDetectionVersion -Version '5.1' -Parts 3 | Should -Be '5.1.0.0'
+        ConvertTo-FileDetectionVersion -Version '5.1.2.29656' -Parts 0 | Should -Be '5.1.2.29656'
+        ConvertTo-FileDetectionVersion -Version 'Latest' -Parts 3 | Should -Be 'Latest'
+    }
 }
 
 Describe 'Get-InstallerVersion (real installers)' -Tag 'LocalOnly' {
