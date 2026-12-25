@@ -660,7 +660,9 @@ The version of the package is declared in `Remove-McAfee.ps1` (`$script:McAfeeRe
 - **Affinity Studio**: Automatic MSI extraction from EXE with user dialog
 - **LibreOffice**: Enterprise version selection (stable vs. fresh)
 - **Chrome**: File-based detection for auto-update support
-- **GeoGebra**: PowerShell script detection (MSI product code doesn't change between versions)
+- **GeoGebra**: PowerShell script detection on the MSI's registered `DisplayVersion` (MSI product code doesn't change between versions)
+- **Inkscape**: Installs with `INKSCAPE_BYPASS_MSI_LAUNCH_CONDITION=1` - the MSI otherwise aborts with 1603 when any Inkscape is already present
+- **GPG4Win**: Detects `kleopatra.exe` against the three-part release (the installer's build number is not in the installed file version)
 - **KeePassXC**: Custom install script with silent INI config deployment
 - **Google Earth Pro**: Uses OMAHA=1 flag for built-in auto-update
 - **McAfee Removal**: Assembled from scripts and pinned McAfee ingredients instead of one installer; asks for a restart through exit code 3010

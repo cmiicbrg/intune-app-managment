@@ -165,6 +165,37 @@ Describe 'App config generation (golden guard for issue #8/#9 refactors)' {
         }
     }
 
+    Context 'Get-FileAppConfig - GPG4Win (installer build number is not in the installed file version)' {
+        # The installer's version resource is 5.1.2.29656; the kleopatra.exe it installs is
+        # 5.1.2.0. A rule on the full version reported every install as failed (BRGEnns, 2026-12).
+        BeforeAll {
+            $config = Get-FileAppConfig -AppName 'GPG4Win' -Version '5.1.2.29656' -SetupFile 'gpg4win-5.1.2.29656.exe'
+        }
+
+        It 'compares kleopatra.exe against the three-part release, padded to four parts' {
+            $rule = $config.DetectionRules
+            $rule.'@odata.type' | Should -Be '#microsoft.graph.win32LobAppFileSystemDetection'
+            $rule.path | Should -Be 'C:\Program Files\Gpg4win\bin'
+            $rule.fileOrFolderName | Should -Be 'kleopatra.exe'
+            $rule.operator | Should -Be 'greaterThanOrEqual'
+            $rule.detectionValue | Should -Be '5.1.2.0'
+        }
+
+        It 'keeps the full installer version as the app version' {
+            $config.AppVersion | Should -Be '5.1.2.29656' -Because 'displayVersion drives supersedence and the inventory, not detection'
+        }
+    }
+
+    Context 'Get-MsiAppConfig - Inkscape (MSI that refuses to install over an existing Inkscape)' {
+        # The MSI's launch condition fails with 1603 when C:\Program Files\Inkscape\bin\inkscape.exe
+        # exists and its own product code is not installed, so upgrades need the bypass property.
+        It 'passes INKSCAPE_BYPASS_MSI_LAUNCH_CONDITION=1 on the install command line' {
+            $config = Get-MsiAppConfig -AppName 'Inkscape' -Version '1.4.4' -SetupFile 'inkscape-1.4.4-x64.msi' -IntuneWinPath $dummyIntuneWin
+            $config.InstallCommandLine | Should -Be 'msiexec /i "inkscape-1.4.4-x64.msi" /qn ALLUSERS=1 INKSCAPE_BYPASS_MSI_LAUNCH_CONDITION=1'
+            $config.DetectionRules.'@odata.type' | Should -Be '#microsoft.graph.win32LobAppProductCodeDetection'
+        }
+    }
+
     Context 'Get-FileAppConfig - VCRedist (registry existence detection)' {
         BeforeAll {
             $config = Get-FileAppConfig -AppName 'VCRedist' -Version '14.40.33816' -SetupFile 'vc_redist.x64-14.40.33816.exe'
