@@ -86,16 +86,16 @@
       "UpdatedUtc": "2026-12-08T14:48:49Z"
     },
     "SevenZip": {
-      "Version": "26.06",
-      "Url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
-      "Filename": "7z2606-x64.msi",
-      "UpdatedUtc": "2026-11-18T09:24:56Z"
+      "Version": "26.07",
+      "Url": "https://github.com/ip7z/7zip/releases/download/26.07/7z2607-x64.msi",
+      "Filename": "7z2607-x64.msi",
+      "UpdatedUtc": "2027-01-01T12:24:10Z"
     },
     "Stellarium": {
-      "Version": "26.3",
-      "Url": "https://github.com/Stellarium/stellarium/releases/download/v26.3/stellarium-26.3-qt6-win64.exe",
-      "Filename": "stellarium-26.3-qt6-win64.exe",
-      "UpdatedUtc": "2026-09-30T08:59:04Z"
+      "Version": "26.4",
+      "Url": "https://github.com/Stellarium/stellarium/releases/download/v26.4/stellarium-26.4-qt6-win64.exe",
+      "Filename": "stellarium-26.4-qt6-win64.exe",
+      "UpdatedUtc": "2027-01-01T12:24:56Z"
     },
     "VLC": {
       "Version": "3.0.24",
